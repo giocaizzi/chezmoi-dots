@@ -3,19 +3,19 @@
 # chezmoi-dots
 
 **The Developer Companion Plugin for Chezmoi.**  
-Declarative registry-driven editing, package survey and drift detection, pin bumping, a dotfiles status check, template dependency graphs, and live preview.
+Declarative registry-driven editing, package survey and drift detection, pin bumping, a dotfiles status check, and template dependency graphs.
 
 [![Release](https://img.shields.io/github/v/release/giocaizzi/chezmoi-dots?sort=semver)](https://github.com/giocaizzi/chezmoi-dots/releases/latest)
 [![CI](https://github.com/giocaizzi/chezmoi-dots/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/giocaizzi/chezmoi-dots/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <p align="center">
-  <img src="docs/assets/showcase.png" alt="chezmoi-dots showcase: package inventory, matrix validation, live template previews" width="880">
+  <img src="docs/assets/showcase.png" alt="chezmoi-dots showcase: package inventory, matrix validation, template previews" width="880">
 </p>
 
 </div>
 
-[chezmoi](https://www.chezmoi.io/) is an exceptional dotfiles engine, but editing encrypted secrets, inspecting template composition DAGs, auditing external release versions, and previewing changes in real-time often requires hand-rolled scripts.
+[chezmoi](https://www.chezmoi.io/) is an exceptional dotfiles engine, but editing encrypted secrets, inspecting template composition DAGs, auditing external release versions, and inspecting rendered changes often requires hand-rolled scripts.
 
 `chezmoi-dots` is a compiled Go plugin that extends `chezmoi` with a declarative, interactive developer toolkit.
 
@@ -28,7 +28,6 @@ Declarative registry-driven editing, package survey and drift detection, pin bum
 - **Add & Register (`dots add`)**: Bring a new file under chezmoi and register it for editing in one step.
 - **Status Snapshot (`dots status`)**: See the dotfiles checkout (branch, ahead/behind, local changes) and what `chezmoi apply` would change, without touching the network.
 - **Package Survey & Pins (`dots pkg status`, `dots pkg bump`)**: Query Homebrew, Apt, winget, uv, npm, and GitHub Releases to detect version drift against your pins. Also tracks commit-pinned archive externals. Update pins with comment-preserving text edits, or on a schedule with the reusable [`pkg-bump` GitHub Action](docs/bump-action.md).
-- **Live Preview**: Editing can render live updates to a side pane using tmux or Windows Terminal; `live` is the internal pane command.
 - **Template Composition (`dots view`)**: Inspect a target's composition tree and rendered content, including previews across OS/profile configurations.
 - **Template Linting (`dots lint`)**: Verify template syntax, detect unrendered delimiters, and render shell, zsh, PowerShell and JSON templates for every OS/profile configuration and lint them.
 
@@ -102,7 +101,7 @@ go install github.com/giocaizzi/chezmoi-dots/cmd/chezmoi-dots@latest
 
 Use `dots <command> --help` for command-specific options. See the full
 [command reference](docs/cli.md) for defaults, environment, parsing and exit
-semantics, including the internal `live` command. The day-to-day procedures are
+semantics. The day-to-day procedures are
 in the [everyday workflow](docs/workflow.md) runbook, and the format of `.chezmoidata/packages.toml` that `pkg` and `lint packages` read is in the [package registry](docs/registry.md) reference. The [edit registry](docs/edit-registry.md) documents the `.chezmoidata/edit.toml` that `edit` and `add` use, and the [alias registry](docs/alias-registry.md) the alias data that `lint aliases` and `audit aliases` read. For source builds, see
 [Build and install locally](docs/local-build-install.md); maintainers publish versions with the [release runbook](docs/release.md).
 

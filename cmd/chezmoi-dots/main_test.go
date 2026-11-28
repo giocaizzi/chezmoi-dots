@@ -26,7 +26,7 @@ func testGetenv(key string) string {
 
 func TestRunHelp(t *testing.T) {
 	t.Parallel()
-	for _, args := range [][]string{{"-h"}, {"--help"}, {"help"}, {"view", "--help"}, {"audit", "aliases", "-h"}, {"pkg", "status", "-h"}, {"help", "live"}, {"help", "help"}, {"version", "-h"}, {"version", "--help"}, {"version", "extra", "--help"}, {"audit", "--help", "aliases"}, {"audit", "aliases", "--help"}} {
+	for _, args := range [][]string{{"-h"}, {"--help"}, {"help"}, {"view", "--help"}, {"audit", "aliases", "-h"}, {"pkg", "status", "-h"}, {"help", "help"}, {"version", "-h"}, {"version", "--help"}, {"version", "extra", "--help"}, {"audit", "--help", "aliases"}, {"audit", "aliases", "--help"}} {
 		t.Run(strings.Join(args, "/"), func(t *testing.T) {
 			t.Parallel()
 			var out, errw bytes.Buffer

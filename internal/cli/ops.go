@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/giocaizzi/chezmoi-dots/internal/chez"
-	"github.com/giocaizzi/chezmoi-dots/internal/edit"
 	"github.com/giocaizzi/chezmoi-dots/internal/extpin"
 	"github.com/giocaizzi/chezmoi-dots/internal/inventory"
 	"github.com/giocaizzi/chezmoi-dots/internal/lint"
@@ -440,22 +439,6 @@ func (d Deps) upgrade(ctx context.Context, args []string) error {
 		return fmt.Errorf("%w: %w", ErrUsage, err)
 	}
 	return upgrade.Run(ctx, d.Runner, steps, boolValue(fs, "dry-run"), d.Stdout, d.Stderr)
-}
-
-func (d Deps) live(ctx context.Context, args []string) error {
-	fs := newFlags("live")
-	if _, err := parse(fs, args); err != nil {
-		return err
-	}
-	global, _ := fs.Lookup("global").Value.(*stringList) // registered by newFlags
-	src := stringValue(fs, "src")
-	cz := chez.New(d.Runner, stringValue(fs, "bin"), append(slices.Clone(*global), "--source", src)...)
-	l := edit.Live{
-		CZ: cz, File: stringValue(fs, "file"), Edited: stringValue(fs, "edited"), Shadow: src,
-		RealSrc: stringValue(fs, "real-src"), Dir: stringValue(fs, "dir"),
-		Out: d.Stdout, Style: term.NewStyle(d.Stdout, d.Getenv), Interval: 500 * time.Millisecond,
-	}
-	return l.Loop(ctx)
 }
 
 type stringList []string

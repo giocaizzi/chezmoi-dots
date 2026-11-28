@@ -29,13 +29,11 @@ func main() {
 
 // run is main without the process around it, so tests can call it.
 func run(ctx context.Context, args []string, getenv func(string) string, stdin io.Reader, stdout, stderr io.Writer) int {
-	exe, _ := os.Executable()
 	home, _ := os.UserHomeDir()
 	deps := cli.Deps{
 		Getenv: getenv, Stdin: stdin, Stdout: stdout, Stderr: stderr,
 		Runner: chez.ExecRunner{}, LookPath: exec.LookPath,
 		HTTP:    &http.Client{Timeout: 10 * time.Minute},
-		Exe:     exe,
 		Version: version(),
 		GOOS:    runtime.GOOS,
 		Home:    home,

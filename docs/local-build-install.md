@@ -29,7 +29,6 @@ For plugin verification, chezmoi must already be installed. Installation changes
    ./bin/chezmoi-dots version
    ./bin/chezmoi-dots --help
    ./bin/chezmoi-dots help view
-   ./bin/chezmoi-dots help live
    ```
 
    Output is `bin/chezmoi-dots`. `version` prints `chezmoi-dots devel-<revision>`

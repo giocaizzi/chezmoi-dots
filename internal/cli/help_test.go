@@ -56,7 +56,7 @@ func (s *helpTrap) deps(out, errw *bytes.Buffer) cli.Deps {
 
 func TestLocalHelp(t *testing.T) {
 	t.Parallel()
-	pages := [][]string{nil, {"edit"}, {"add"}, {"view"}, {"list"}, {"status"}, {"lint"}, {"audit"}, {"secrets"}, {"secrets", "run"}, {"pkg"}, {"pkg", "status"}, {"pkg", "bump"}, {"pkg", "add"}, {"upgrade"}, {"version"}, {"help"}, {"live"}}
+	pages := [][]string{nil, {"edit"}, {"add"}, {"view"}, {"list"}, {"status"}, {"lint"}, {"audit"}, {"secrets"}, {"secrets", "run"}, {"pkg"}, {"pkg", "status"}, {"pkg", "bump"}, {"pkg", "add"}, {"upgrade"}, {"version"}, {"help"}}
 	for _, page := range pages {
 		t.Run(strings.Join(page, "/"), func(t *testing.T) {
 			t.Parallel()
@@ -116,7 +116,7 @@ func TestHelpContent(t *testing.T) {
 		page         []string
 		want, absent []string
 	}{
-		{nil, []string{"edit", "add", "view", "list", "status", "lint", "audit", "secrets", "pkg", "upgrade", "version", "help", "COMMANDS", "--help", "-h", "default"}, []string{"outdated", "bump", "--as", "--matrix", "--dry-run", "--offline", "--fetch", "--check", "\n  live "}},
+		{nil, []string{"edit", "add", "view", "list", "status", "lint", "audit", "secrets", "pkg", "upgrade", "version", "help", "COMMANDS", "--help", "-h", "default"}, []string{"outdated", "bump", "--as", "--matrix", "--dry-run", "--offline", "--fetch", "--check"}},
 		{[]string{"edit"}, []string{"ARGUMENTS", "ENVIRONMENT", "CHEZMOI_SOURCE_DIR", "EDITOR"}, nil},
 		{[]string{"add"}, []string{"ARGUMENTS", "ENVIRONMENT", "--name", "--desc", "--template", "--encrypt", "--local", "CHEZMOI_SOURCE_DIR"}, []string{"COMMANDS"}},
 		{[]string{"status"}, []string{"ARGUMENTS", "ENVIRONMENT", "--fetch", "--check", "CHEZMOI_WORKING_TREE"}, []string{"COMMANDS"}},
@@ -129,7 +129,6 @@ func TestHelpContent(t *testing.T) {
 		{[]string{"pkg", "status"}, []string{"--offline", "--fetch", "--check", "ENVIRONMENT", "CHEZMOI_WORKING_TREE"}, []string{"COMMANDS"}},
 		{[]string{"pkg", "bump"}, []string{"ARGUMENTS", "pin", "--dry-run", "ENVIRONMENT", "CHEZMOI_SOURCE_DIR"}, []string{"COMMANDS", "release  "}},
 		{[]string{"upgrade"}, []string{"ARGUMENTS", "--dry-run", "ENVIRONMENT", "CHEZMOI_EXECUTABLE", "show upgrade commands without executing upgrade steps"}, []string{"COMMANDS", "run nothing", "releases"}},
-		{[]string{"live"}, []string{"--global", "--bin", "--src", "Internal", "chezmoi"}, nil},
 	}
 	for _, tt := range tests {
 		t.Run(strings.Join(tt.page, "/"), func(t *testing.T) {
@@ -195,8 +194,6 @@ func TestHelpOptionDefaults(t *testing.T) {
 		{"pkg bump", []string{"--dry-run"}, "false"},
 		{"secrets run", []string{"--timeout <duration>"}, "0s"},
 		{"upgrade", []string{"--dry-run"}, "false"},
-		{"live", []string{"--bin <executable>"}, "chezmoi"},
-		{"live", []string{"--src <directory>", "--real-src <directory>", "--file <file>", "--edited <file>", "--dir <directory>", "--global <argument>"}, ""},
 	} {
 		t.Run(tt.page+"/"+tt.options[0], func(t *testing.T) {
 			t.Parallel()
@@ -221,6 +218,7 @@ func TestHelpInvalidPath(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct{ args, nearest []string }{
 		{[]string{"help", "no-such-command"}, nil},
+		{[]string{"help", "live"}, nil},
 		{[]string{"help", "audit", "no-such-child"}, []string{"audit"}},
 		{[]string{"help", "pkg", "nosuch"}, []string{"pkg"}},
 		{[]string{"help", "pkg", "status", "extra"}, []string{"pkg", "status"}},
@@ -297,7 +295,7 @@ func TestHelpTokensRetainParserMeaning(t *testing.T) {
 
 func TestUsageReportsLocalHelpOnce(t *testing.T) {
 	t.Parallel()
-	for _, args := range [][]string{{"edit", "a", "b"}, {"list", "pattern"}, {"view", "--unknown"}, {"view", "--unknown", "--help"}, {"lint", "--unknown"}, {"pkg"}, {"pkg", "nosuch"}, {"pkg", "status", "extra"}, {"pkg", "bump", "--unknown"}, {"audit", "other"}, {"secrets", "nosuch"}, {"secrets", "run"}, {"secrets", "run", "--bogus"}, {"view", "--all"}, {"upgrade", "--unknown"}, {"live", "--unknown"}, {"upgrade", "nosuch"}, {"audit", "--unknown"}, {"status", "extra"}, {"add"}} {
+	for _, args := range [][]string{{"edit", "a", "b"}, {"list", "pattern"}, {"view", "--unknown"}, {"view", "--unknown", "--help"}, {"lint", "--unknown"}, {"pkg"}, {"pkg", "nosuch"}, {"pkg", "status", "extra"}, {"pkg", "bump", "--unknown"}, {"audit", "other"}, {"secrets", "nosuch"}, {"secrets", "run"}, {"secrets", "run", "--bogus"}, {"view", "--all"}, {"upgrade", "--unknown"}, {"upgrade", "nosuch"}, {"audit", "--unknown"}, {"status", "extra"}, {"add"}} {
 		t.Run(strings.Join(args, "/"), func(t *testing.T) {
 			t.Parallel()
 			var out, errw bytes.Buffer
@@ -340,7 +338,7 @@ func TestUsageNamesExtraArgument(t *testing.T) {
 
 func TestHelpGoldens(t *testing.T) {
 	t.Parallel()
-	for _, page := range []string{"root", "edit", "add", "view", "list", "status", "upgrade", "lint", "audit", "secrets", "secrets run", "pkg", "pkg status", "pkg bump", "pkg add", "version", "help", "live"} {
+	for _, page := range []string{"root", "edit", "add", "view", "list", "status", "upgrade", "lint", "audit", "secrets", "secrets run", "pkg", "pkg status", "pkg bump", "pkg add", "version", "help"} {
 		t.Run(page, func(t *testing.T) {
 			t.Parallel()
 			args := []string{"help"}
@@ -376,43 +374,4 @@ func helpGolden(t *testing.T, path string, got []byte) []byte {
 		t.Fatalf("read golden (generate after implementation with UPDATE_GOLDEN=1): %v", err)
 	}
 	return want
-}
-
-type liveCapture struct{ calls [][]string }
-
-func (r *liveCapture) Run(_ context.Context, c chez.Cmd) error {
-	r.calls = append(r.calls, append([]string{}, c.Args...))
-	_, err := fmt.Fprint(c.Stdout, "{}")
-	return err
-}
-
-func TestLiveRepeatableGlobals(t *testing.T) {
-	t.Parallel()
-	for _, value := range []string{"-h", "--help"} {
-		t.Run(value, func(t *testing.T) {
-			t.Parallel()
-			ctx, cancel := context.WithCancel(t.Context())
-			cancel()
-			var out, errw bytes.Buffer
-			trap := &helpTrap{}
-			d := trap.deps(&out, &errw)
-			runner := &liveCapture{}
-			d.Runner = runner
-			args := []string{"live", "--bin", "custom-chezmoi", "--global", "--config", "--global", value, "--global=--verbose", "--src", "shadow"}
-			if err := cli.Run(ctx, d, args); err != nil {
-				t.Fatal(err)
-			}
-			want := []string{"custom-chezmoi", "--config", value, "--verbose", "--source", "shadow"}
-			if len(runner.calls) != 1 {
-				t.Fatalf("calls = %q, want one initial render", runner.calls)
-			}
-			got := runner.calls[0]
-			if len(got) < len(want) || !slices.Equal(got[:len(want)], want) || !slices.Contains(got, "dump") {
-				t.Errorf("call = %q, want globals prefix %q followed by dump", got, want)
-			}
-			if strings.Contains(out.String(), "USAGE") {
-				t.Error("global value incorrectly triggered help")
-			}
-		})
-	}
 }

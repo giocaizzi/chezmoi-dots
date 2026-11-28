@@ -68,21 +68,7 @@ type Git interface {
 	Push(ctx context.Context, dir string) error
 }
 
-// Preview is a live view of what the edit changes on this machine, shown beside the
-// editor while it is open. Start returns the function that closes it.
-type Preview interface {
-	Start(ctx context.Context, p PreviewArgs) (stop func())
-}
-
-// PreviewArgs says what a Preview shows.
-type PreviewArgs struct {
-	File     string // source-relative file being edited
-	Edited   string // the file the editor has open
-	Scratch  string // private dir the preview may use
-	Baseline chez.State
-}
-
-// Service runs the flow. Build one with every field set (Preview may be nil).
+// Service runs the flow. Build one with every field set.
 type Service struct {
 	CZ       Chezmoi
 	Registry registry.Registry
@@ -92,7 +78,6 @@ type Service struct {
 	Check    Checker
 	Prompt   Prompter
 	Git      Git
-	Preview  Preview
 	Src      string // the source dir
 	Out      io.Writer
 	Err      io.Writer
@@ -250,7 +235,7 @@ func (s *Service) editSource(ctx context.Context, e *registry.Entry, file string
 			return err
 		}
 	}
-	changed, err := s.openEditor(ctx, file, path, edited, scratch, before.here)
+	changed, err := s.openEditor(ctx, path, edited)
 	if err != nil {
 		return err
 	}
@@ -294,19 +279,13 @@ func (s *Service) privateCopy(ctx context.Context, path, file, scratch string) (
 	return copyPath, nil
 }
 
-// openEditor runs the editor on edited, with the preview beside it, and reports
-// whether the file changed.
-func (s *Service) openEditor(ctx context.Context, file, path, edited, scratch string, here result) (bool, error) {
+// openEditor runs the editor on edited and reports whether the file changed.
+func (s *Service) openEditor(ctx context.Context, path, edited string) (bool, error) {
 	sumBefore, err := sum(edited)
 	if err != nil {
 		return false, err
 	}
-	stop := func() {}
-	if s.Preview != nil && here.err == nil {
-		stop = s.Preview.Start(ctx, PreviewArgs{File: file, Edited: edited, Scratch: scratch, Baseline: here.state})
-	}
 	editErr := s.Editor.Edit(ctx, edited)
-	stop()
 	if editErr != nil {
 		fmt.Fprintf(s.Err, "%s✗ The editor failed: %s unchanged.%s\n", s.Style.R, path, s.Style.O)
 		return false, ErrReported
