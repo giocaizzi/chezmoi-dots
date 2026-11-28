@@ -81,7 +81,6 @@ func (d Deps) service(ctx context.Context, style term.Style) (*edit.Service, err
 		return nil, fmt.Errorf("the edit registry is invalid (chezmoi dots lint registry):\n%s", finding.Lines(problems))
 	}
 	prompt := &term.Prompter{In: d.Stdin, Out: d.Stderr, Stderr: d.Stderr, Runner: d.Runner, LookPath: d.LookPath}
-	_, global := d.chezmoi()
 	return &edit.Service{
 		CZ:       cz,
 		Registry: reg,
@@ -97,14 +96,10 @@ func (d Deps) service(ctx context.Context, style term.Style) (*edit.Service, err
 		Check:  edit.ExecChecker{Runner: d.Runner, Stderr: d.Stderr},
 		Prompt: prompt,
 		Git:    edit.ExecGit{Runner: d.Runner},
-		Preview: edit.Pane{
-			Runner: d.Runner, Getenv: d.Getenv, LookPath: d.LookPath, Exe: d.Exe,
-			Bin: global[0], Global: global[1:], Src: src,
-		},
-		Src:   src,
-		Out:   d.Stdout,
-		Err:   d.Stderr,
-		Style: style,
+		Src:    src,
+		Out:    d.Stdout,
+		Err:    d.Stderr,
+		Style:  style,
 	}, nil
 }
 

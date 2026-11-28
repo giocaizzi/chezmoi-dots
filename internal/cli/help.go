@@ -11,7 +11,6 @@ import (
 
 type helpNode struct {
 	path, summary, usage, arguments, environment, examples string
-	hidden                                                 bool
 	children                                               []helpNode
 }
 
@@ -24,7 +23,7 @@ func helpTree() helpNode {
 		environment: "See command help for relevant environment variables.",
 		examples:    "chezmoi dots\nchezmoi dots help view\nchezmoi dots view --help",
 		children: []helpNode{
-			{path: cmdEdit, summary: "Edit dotfiles source (default command)", usage: "chezmoi dots [edit] [<what>]", arguments: "what  Registry entry, source path or target path (default: interactive picker).", environment: chezEnv + "\nEDITOR / VISUAL  editor selection: EDITOR, then VISUAL, then vi (notepad on Windows).\nTMUX / WT_SESSION  enable the live preview pane when the terminal supports it.", examples: "chezmoi dots\nchezmoi dots edit shell\nchezmoi dots dot_config/git/config.tmpl"},
+			{path: cmdEdit, summary: "Edit dotfiles source (default command)", usage: "chezmoi dots [edit] [<what>]", arguments: "what  Registry entry, source path or target path (default: interactive picker).", environment: chezEnv + "\nEDITOR / VISUAL  editor selection: EDITOR, then VISUAL, then vi (notepad on Windows).", examples: "chezmoi dots\nchezmoi dots edit shell\nchezmoi dots dot_config/git/config.tmpl"},
 			{path: cmdAdd, summary: "Track a file and register it for editing", usage: "chezmoi dots add <path> [options]", arguments: "path  File to track (a target path; relative paths are from the current directory). With --local, the folder (or the file's folder) to register.\nA folder needs --local. For an unmanaged file the entry is written to .chezmoidata/edit.toml, then chezmoi add runs, so its git automation commits both; a managed file or a --local folder is only registered, following the same git settings as edit.", environment: chezEnv, examples: "chezmoi dots add ~/.config/example/config.toml --desc \"Example settings\"\nchezmoi dots add ~/.ssh/config --encrypt --name ssh\nchezmoi dots add ~/.config/example --local --desc \"Example local files\""},
 			{path: cmdView, summary: "Preview rendered dotfiles", usage: "chezmoi dots view [<what>] [options]", arguments: "what  Registry entry, source path or target path. Required unless --matrix requests an overview.\nDefault: render the current configuration; --matrix renders every OS/profile configuration.", environment: chezEnv, examples: "chezmoi dots view shell\nchezmoi dots view shell --as linux,home\nchezmoi dots view --matrix"},
 			{path: cmdList, summary: "List configured editable registry components", usage: "chezmoi dots list", arguments: "None. Lists all configured entries; no pattern argument is supported.", environment: chezEnv, examples: "chezmoi dots list"},
@@ -41,8 +40,7 @@ func helpTree() helpNode {
 				{path: cmdPkgAdd, summary: "Add a package or pinned release to the source", usage: "chezmoi dots pkg add <name> [--brew[=<formula>]] [--cask <name>] [--apt[=<package>]] [--winget <id>] [--uv[=<spec>]] [--npm[=<spec>]] [options]\n  chezmoi dots pkg add <name> --release --version <v> --url <template> --target <os/arch>=<name>... [options]\n  chezmoi dots pkg add <name> --github <owner/repo> [options]", arguments: "name  Entry name, letters, digits, - and _.\nPackage mode (default) takes the install sources from flags: a bare --brew, --apt, --uv or --npm installs <name>, --brew=<formula> installs that instead.\nWithout a source flag the package managers on this machine are asked: brew and cask on macOS, apt on Linux, winget on Windows, uv and npm everywhere. Only this machine is looked at, never a public index; the keys of other OSes come only from flags or from running pkg add there. Detected sources are confirmed one by one on a terminal, else need --yes. Any source flag turns detection off.\nAn existing package gets the keys it lacks; keys it has are never changed.\nRelease mode (--release) needs --version, --url (with {version}) and one or more --target; it downloads each asset to record its sha256 (--dry-run does not).\n--github reads the latest release of owner/repo (GH_TOKEN or GITHUB_TOKEN raise the rate limit) and proposes the entry from its asset names: darwin, linux and windows on amd64 and arm64 are recognized, checksums, signatures and installers are left out, archives win over bare binaries, a tie is reported as ambiguous. For archives, each target's archive is downloaded before the question to read the path of the binary from its contents (.tar.gz, .tgz and .zip are listed, .tar.xz is not) and to compute the checksums; the path is marked found, not found or unchecked. The proposal needs a yes on a terminal, else --yes; --dry-run still reads GitHub but downloads no archive and leaves the path unchecked.\nThe entry is added to .chezmoidata/packages.toml, which is validated afterwards, then staged, committed and pushed alone as far as the chezmoi git settings ask. An existing release is never changed.", environment: chezEnv + "\nGH_TOKEN / GITHUB_TOKEN  optional token for --github.", examples: "chezmoi dots pkg add wget --brew --apt\nchezmoi dots pkg add wget\nchezmoi dots pkg add example-app --cask example-app --roles home\nchezmoi dots pkg add example-tool --release --version 1.2.3 --url https://example.com/{version}/tool-{target}.tar.gz --target linux/amd64=linux-x86_64\nchezmoi dots pkg add example-tool --github octocat/example-tool --dry-run"},
 			}},
 			{path: cmdVersion, summary: "Print version information", usage: "chezmoi dots version", arguments: "None required. Extra positional arguments are ignored.", environment: "None.", examples: "chezmoi dots version"},
-			{path: cmdHelp, summary: "Show command help", usage: "chezmoi dots help [<command> [<subcommand>]]", arguments: "command  Help page (default: root index). Only pkg (status, bump, add) and secrets (run) have subcommands.\nInternal live help is available explicitly but omitted from the root index.", environment: "None.", examples: "chezmoi dots help\nchezmoi dots help view\nchezmoi dots help pkg status\nchezmoi dots help live"},
-			{path: cmdLive, summary: "Internal live preview pane", usage: "chezmoi dots live [options]", arguments: "Internal command started by the edit preview pane. No positional arguments are required; extras are ignored.\nDefault: refresh the preview every 500ms.", environment: "None; pane configuration is passed through options.", examples: "chezmoi dots help live", hidden: true},
+			{path: cmdHelp, summary: "Show command help", usage: "chezmoi dots help [<command> [<subcommand>]]", arguments: "command  Help page (default: root index). Only pkg (status, bump, add) and secrets (run) have subcommands.", environment: "None.", examples: "chezmoi dots help\nchezmoi dots help view\nchezmoi dots help pkg status"},
 		},
 	}
 }
@@ -88,9 +86,7 @@ func renderHelp(w io.Writer, node helpNode, style term.Style) {
 	if len(node.children) > 0 {
 		fmt.Fprintf(w, "\n%sCOMMANDS%s\n", style.B, style.O)
 		for _, child := range node.children {
-			if !child.hidden {
-				fmt.Fprintf(w, "  %s%-10s%s %s\n", style.M, strings.TrimPrefix(child.path, node.path+" "), style.O, child.summary)
-			}
+			fmt.Fprintf(w, "  %s%-10s%s %s\n", style.M, strings.TrimPrefix(child.path, node.path+" "), style.O, child.summary)
 		}
 	}
 	helpSection(w, "ARGUMENTS", node.arguments, style)

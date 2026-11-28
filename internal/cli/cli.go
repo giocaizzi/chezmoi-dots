@@ -25,7 +25,6 @@ type Deps struct {
 	Runner   chez.Runner
 	LookPath func(string) (string, error)
 	HTTP     *http.Client
-	Exe      string // this program's path, re-run for the live pane
 	Version  string
 	GOOS     string
 	Home     string
@@ -55,7 +54,6 @@ const (
 	cmdPkgBump    = "pkg bump"
 	cmdPkgAdd     = "pkg add"
 	cmdUpgrade    = "upgrade"
-	cmdLive       = "live"
 	cmdVersion    = "version"
 	cmdHelp       = "help"
 
@@ -75,7 +73,7 @@ func Run(ctx context.Context, d Deps, args []string) error {
 	cmd, rest := cmdEdit, args
 	if len(args) > 0 {
 		switch args[0] {
-		case cmdEdit, cmdAdd, cmdStatus, cmdView, cmdList, cmdLint, cmdAudit, cmdSecrets, cmdPkg, cmdUpgrade, cmdLive, cmdVersion, cmdHelp:
+		case cmdEdit, cmdAdd, cmdStatus, cmdView, cmdList, cmdLint, cmdAudit, cmdSecrets, cmdPkg, cmdUpgrade, cmdVersion, cmdHelp:
 			cmd, rest = args[0], args[1:]
 		case "-h", helpFlag:
 			cmd, rest = "", args
@@ -122,8 +120,6 @@ func (d Deps) run(ctx context.Context, cmd string, args []string) error {
 		return d.pkg(ctx, args)
 	case cmdUpgrade:
 		return d.upgrade(ctx, args)
-	case cmdLive:
-		return d.live(ctx, args)
 	case cmdVersion:
 		if _, err := parse(newFlags(cmd), args); errors.Is(err, flag.ErrHelp) {
 			return err

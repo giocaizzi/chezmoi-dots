@@ -21,9 +21,8 @@ Examples below use `chezmoi dots`; `dots` also works if you define that alias.
 | `help` | `[<command> [<subcommand>]]` | Show root or local help |
 
 Only `pkg` (`status`, `bump`, `add`) and `secrets` (`run`) have subcommands. Lint checks, audit checks, pin
-names and upgrade steps are arguments, not subcommands. The internal `live`
-command is [documented separately](#internal-live-command) and omitted from the
-root index. There is no `tree` command and `list` does not accept a pattern.
+names and upgrade steps are arguments, not subcommands. There is no `tree`
+command and `list` does not accept a pattern.
 For the daily procedures see the [everyday workflow](workflow.md).
 
 ## Help, parsing and errors
@@ -31,8 +30,8 @@ For the daily procedures see the [everyday workflow](workflow.md).
 - Root options are only `-h` and `--help`; other options belong to their command.
 - Use `chezmoi dots --help`, `chezmoi dots view --help`, or
   `chezmoi dots help view`. Both `-h` and `--help` work on every command page,
-  including `pkg status` and internal `live`. `help` without a path shows the
-  root; `help pkg status` shows the subcommand page.
+  including `pkg status`. `help` without a path shows the root;
+  `help pkg status` shows the subcommand page.
 - Successful help prints to stdout and exits 0, without reading registries,
   writing files, running subprocesses, using the network or prompting for input.
   Help is recognized by the executing command's flag parser, not by scanning
@@ -84,8 +83,8 @@ before saving. Apply and Git automation follow the
 and notes come from the [edit registry](edit-registry.md).
 
 Options: only `-h`, `--help`. Editor selection is `EDITOR`, then `VISUAL`, then
-`vi` (`notepad` on Windows). `TMUX` with `tmux` available, or `WT_SESSION` with
-`wt` on Windows, enables a live side pane; these are optional.
+`vi` (`notepad` on Windows). Editing stays in the current pane; no preview side
+pane is opened. Use `chezmoi dots view <what>` to inspect rendered content separately.
 
 ```sh
 chezmoi dots
@@ -662,36 +661,4 @@ No command-specific environment or operational dependencies; see
 chezmoi dots help
 chezmoi dots help view
 chezmoi dots help pkg status
-chezmoi dots help live
-```
-
-## Internal live command
-
-`live` remains callable for editor preview panes but is not a user-facing root
-entry. Use `help live` or `live --help` for its explicit internal help.
-
-```text
-chezmoi-dots live [options]
-```
-
-| Option | Default | Purpose |
-| --- | --- | --- |
-| `--bin <path>` | `chezmoi` | Chezmoi executable |
-| `--src <path>` | empty | Shadow source directory |
-| `--real-src <path>` | empty | Original source directory |
-| `--file <path>` | empty | Source-relative file to preview |
-| `--edited <path>` | empty | Edited temporary file |
-| `--dir <path>` | empty | Scratch directory; a `done` file here ends the loop |
-| `--global <value>` | none | Forward one global chezmoi argument; repeatable, in supplied order |
-| `-h`, `--help` | n/a | Internal help |
-
-There is no target positional argument in the pane protocol. The editor supplies
-these paths; empty defaults are not a useful standalone preview configuration.
-The loop refreshes every 500 ms. Unlike normal chezmoi-backed commands, its
-executable, source and forwarded options come from flags, not the
-`CHEZMOI_*` overrides. Shared output styling applies.
-
-```sh
-chezmoi-dots help live
-chezmoi-dots live --help
 ```
